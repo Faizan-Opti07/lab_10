@@ -1,0 +1,11 @@
+A) 8 parallel creations by one requester (limit = 5 active)
+   status codes: 201 201 201 201 201 409 409 409
+   201 count   : 5 (expected 5)
+
+B) 5 parallel assignments to technician Ali (capacity = 3)
+   status codes: 200 200 200 409 409
+   200 count   : 3 (expected 3)
+   failed #10: status=OPEN, assignment=null, history entries=1 (expected OPEN, null, 1)
+   failed #11: status=OPEN, assignment=null, history entries=1 (expected OPEN, null, 1)
+
+Ali workload after the race: 3/3
