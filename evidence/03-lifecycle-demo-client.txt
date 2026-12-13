@@ -1,8 +1,0 @@
-login ayesha                 -> 200  X-Request-Id: 32085cbb-4fee-4fad-ac9d-63a54d6c037d
-
-Instrumented route: POST /api/requests
-1) success                   -> 201  X-Request-Id: c5112ef1-4454-4b63-b511-83e51a704baf
-2) authentication failure    -> 401  X-Request-Id: 451925a4-2849-4662-b3a5-6b4af306f7e1
-3) validation failure        -> 400  X-Request-Id: 35cbf5b6-3dc2-4fc3-bb57-67670e408176
-
-Now look at the server terminal for the [Lifecycle] trace of each request ID.

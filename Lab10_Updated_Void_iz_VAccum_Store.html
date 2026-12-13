@@ -1,0 +1,1441 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="VOID IN VACCUM STORE (Updated · FSWD Lab 10 by Faizan) — Cyber security educational tools, hardware, and blue team gear powered by NestJS.">
+  <title>VOID IN VACCUM STORE (Updated · Lab 10) — Faizan</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <style>
+    :root { --ink:#11110f; --paper:#f4f2ec; --acid:#d7ff3f; --muted:#77776f; --danger:#ff5a5f; --panel:#171816; }
+    body { background:var(--paper); color:var(--ink); font-family:Arial, Helvetica, sans-serif; }
+    .brand { font-weight:900; letter-spacing:-.08em; line-height:.85; }
+    .topline { background:var(--acid); font-size:.72rem; letter-spacing:.14em; font-weight:700; }
+    .nav-link { color:var(--ink); font-size:.78rem; font-weight:700; letter-spacing:.12em; }
+    .nav-link:hover { color:#198754; }
+    .hero { background:var(--panel); color:#f7f6f0; min-height:520px; overflow:hidden; }
+    .hero-art { min-height:420px; background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.12)),url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1400&q=85') center/cover; }
+    .hero-title { font-size:clamp(3.1rem,7.2vw,6.8rem); line-height:.84; letter-spacing:-.09em; font-weight:900; }
+    .eyebrow { font-size:.7rem; letter-spacing:.22em; font-weight:800; text-transform:uppercase; }
+    .btn-acid { background:var(--acid); color:var(--ink); border:1px solid var(--acid); border-radius:0; font-weight:800; letter-spacing:.08em; }
+    .btn-acid:hover { background:#c6ef2e; border-color:#c6ef2e; color:var(--ink); }
+    .btn-outline-light, .btn-dark, .btn-outline-dark { border-radius:0; letter-spacing:.08em; font-weight:800; }
+    .section-title { font-weight:900; letter-spacing:-.07em; font-size:clamp(2.2rem,4.6vw,4.2rem); line-height:.92; }
+    .product-card { border:1px solid #dedbd2; background:#fff; padding:1rem; display:flex; flex-direction:column; justify-content:space-between; transition:border-color .15s ease; }
+    .product-card:hover { border-color:var(--ink); }
+    .product-image { height:270px; object-fit:cover; background:#e5e2d9; }
+    .product-name { font-weight:800; letter-spacing:-.03em; text-transform:uppercase; }
+    .price { font-weight:800; font-size:1.05rem; }
+    .compare-price { text-decoration:line-through; color:var(--muted); font-size:.82rem; font-weight:600; }
+    .tag { background:var(--acid); color:var(--ink); font-size:.65rem; font-weight:900; letter-spacing:.1em; padding:.3rem .55rem; }
+    .stock-badge { font-size:.62rem; font-weight:800; letter-spacing:.08em; padding:.3rem .5rem; background:rgba(17,17,15,.86); color:#f7f6f0; }
+    .stock-low { background:#ffb703; color:#11110f; }
+    .stock-out { background:var(--danger); color:#fff; }
+    .manifesto { background:var(--acid); }
+    .manifesto-text { font-size:clamp(2rem,5vw,4.5rem); line-height:.96; letter-spacing:-.07em; font-weight:900; }
+    .feature-number { font-size:3rem; font-weight:900; letter-spacing:-.08em; }
+    .review-card { background:#fff; border:1px solid #dedbd2; }
+    .stars { letter-spacing:.12em; }
+    .dark-panel { background:var(--panel); color:#f7f6f0; }
+    .dark-panel .form-control, .dark-panel .form-select { color:#f7f6f0; border-color:#494c45; background:#1f211e; }
+    .dark-panel .form-control::placeholder { color:#8d9088; }
+    .dark-panel .form-control:focus, .dark-panel .form-select:focus { color:#f7f6f0; border-color:var(--acid); background:#252724; }
+    .form-control, .form-select { border-radius:0; border-color:#8c8c83; background:transparent; }
+    .form-control:focus, .form-select:focus { box-shadow:none; border-color:var(--ink); background:#fff; }
+    .footer-link { color:#d8d8d1; text-decoration:none; }
+    .footer-link:hover { color:var(--acid); }
+    .cart-pill { border:1px solid var(--ink); padding:.45rem .7rem; font-size:.72rem; font-weight:800; }
+    .api-pill { border:1px solid var(--ink); padding:.45rem .7rem; font-size:.68rem; font-weight:800; letter-spacing:.08em; background:#fff; }
+    .api-dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#198754; margin-right:5px; }
+    .api-dot.offline { background:var(--danger); }
+    .filter-btn { border:1px solid var(--ink); background:transparent; color:var(--ink); font-size:.7rem; font-weight:800; letter-spacing:.1em; padding:.45rem .75rem; }
+    .filter-btn.active, .filter-btn:hover { background:var(--ink); color:var(--acid); }
+    .filter-btn-dark { border:1px solid #494c45; background:transparent; color:#d8d8d1; font-size:.68rem; font-weight:800; letter-spacing:.08em; padding:.4rem .65rem; }
+    .filter-btn-dark:hover, .filter-btn-dark.active { border-color:var(--acid); background:var(--acid); color:var(--ink); }
+    .bag-item { border-bottom:1px solid #30322e; padding:.85rem 0; }
+    .qty-btn { border:1px solid #6c7068; background:transparent; color:#f7f6f0; width:28px; height:28px; font-weight:800; line-height:1; }
+    .qty-btn:hover { border-color:var(--acid); color:var(--acid); }
+
+    /* NestJS Pipeline Visualizer */
+    .pipe-grid { display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); gap:.5rem; }
+    .pipe-node { border:1px solid #333630; background:#1f211e; padding:.65rem .55rem; min-height:82px; display:flex; flex-direction:column; justify-content:space-between; }
+    .pipe-node .pipe-idx { font-size:.62rem; font-weight:800; letter-spacing:.12em; color:#9da096; }
+    .pipe-node .pipe-title { font-size:.72rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; margin:.2rem 0; }
+    .pipe-node .pipe-sub { font-size:.64rem; color:#a9aca2; line-height:1.25; word-break:break-word; }
+    .pipe-node.pass { border-color:var(--acid); background:rgba(215,255,63,.09); }
+    .pipe-node.pass .pipe-idx { color:var(--acid); }
+    .pipe-node.fail { border-color:var(--danger); background:rgba(255,90,95,.14); }
+    .pipe-node.fail .pipe-idx, .pipe-node.fail .pipe-title { color:#ff8a8e; }
+    .pipe-node.skipped { opacity:.42; }
+    .trace-box { background:#111210; border:1px solid #2e312b; padding:.9rem; max-height:290px; overflow-y:auto; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.76rem; }
+    .trace-row { border-left:2px solid var(--acid); padding-left:.6rem; margin-bottom:.55rem; }
+    .trace-row.is-filter { border-left-color:var(--danger); }
+    .req-row { border:1px solid #2f322c; background:#1b1d1a; padding:.5rem .65rem; cursor:pointer; font-size:.75rem; text-align:left; width:100%; color:#f7f6f0; }
+    .req-row:hover, .req-row.active { border-color:var(--acid); background:#252822; }
+    .json-box { background:#0d0e0c; border:1px solid #2c2f2a; padding:.75rem; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.72rem; color:#d7e2c8; max-height:240px; overflow:auto; white-space:pre-wrap; word-break:break-word; }
+
+    /* Lightweight custom product modal */
+    .void-modal-backdrop { position:fixed; inset:0; background:rgba(17,17,15,.78); z-index:1060; display:none; align-items:center; justify-content:center; padding:1rem; }
+    .void-modal-backdrop.open { display:flex; }
+    .void-modal { background:var(--paper); color:var(--ink); border:2px solid var(--ink); max-width:740px; width:100%; max-height:90vh; overflow-y:auto; padding:1.5rem; position:relative; }
+    .summary-box { background:#fff; border:1px solid #dedbd2; padding:1rem; }
+
+    @media (max-width: 991px) {
+      .pipe-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 575px) {
+      .pipe-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+      .hero { min-height:auto; }
+      .hero-art { min-height:280px; }
+      .product-image { height:230px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topline text-center py-2 px-2">
+    VOID IN VACCUM STORE &nbsp;&middot;&nbsp; UPDATED LAB 10 &nbsp;&middot;&nbsp; NESTJS COMPLETE REQUEST PIPELINE &nbsp;&middot;&nbsp; FAIZAN
+  </div>
+
+  <header class="container-fluid px-lg-5 py-4">
+    <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+      <a class="text-decoration-none text-dark brand fs-3" href="#home">VOID IN<br>VACCUM<span class="text-success">.</span></a>
+      <nav class="d-flex align-items-center justify-content-center flex-wrap gap-3 gap-lg-4" aria-label="Main navigation">
+        <a class="nav-link" href="#products">SHOP</a>
+        <a class="nav-link" href="#about">OUR LAB</a>
+        <a class="nav-link" href="#pipeline">PIPELINE</a>
+        <a class="nav-link" href="#reviews">REVIEWS</a>
+        <a class="nav-link" href="#track">TRACK</a>
+        <a class="nav-link" href="#checkout">CHECKOUT</a>
+        <a class="nav-link" href="#contact">SIGNAL</a>
+      </nav>
+      <div class="d-flex align-items-center gap-2">
+        <a href="#pipeline" class="text-decoration-none text-dark api-pill" id="apiStatusPill" title="Inspect NestJS Request Pipeline">
+          <span class="api-dot" id="apiStatusDot"></span><span id="apiStatusText">CONNECTING…</span>
+        </a>
+        <a href="#cart" class="text-decoration-none text-dark cart-pill" id="headerBagBtn">BAG &nbsp; <span id="headerBagCount">0</span> ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="hero container-fluid p-0">
+      <div class="row g-0 align-items-stretch">
+        <div class="col-lg-6 d-flex align-items-center px-4 px-lg-5 py-5">
+          <div class="py-lg-4">
+            <p class="eyebrow text-uppercase mb-4"><span class="text-success">●</span> Cyber security learning lab / 010 · Updated by Faizan</p>
+            <h1 class="hero-title mb-4">SECURE<br>THE<br><span style="color:var(--acid)">UNKNOWN.</span></h1>
+            <p class="text-white-50 fs-6 mb-4" style="max-width:430px">
+              Educational tools for malware triage, RF signal analysis, packet capture, and blue team practice. Built for students and defenders, backed by a full NestJS request pipeline.
+            </p>
+            <div class="d-flex gap-2 flex-wrap">
+              <a href="#products" class="btn btn-acid px-4 py-3">EXPLORE THE GEAR ↗</a>
+              <a href="#pipeline" class="btn btn-outline-light px-4 py-3">INSPECT NEST PIPELINE</a>
+            </div>
+            <div class="d-flex gap-4 mt-5 pt-3 flex-wrap">
+              <div><div class="h4 fw-bold mb-0">01—<span class="gear-count">17</span></div><small class="text-white-50">CYBER GEAR</small></div>
+              <div><div class="h4 fw-bold mb-0">8 STAGES</div><small class="text-white-50">NEST PIPELINE</small></div>
+              <div><div class="h4 fw-bold mb-0">LAB 10</div><small class="text-white-50">UPDATED STORE</small></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6 hero-art d-flex align-items-end justify-content-between p-4 p-lg-5">
+          <span class="eyebrow text-white">VOID / CYBER LAB</span>
+          <span class="text-white fw-bold">01 — <span class="gear-count">17</span></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="products" class="container-fluid px-4 px-lg-5 py-5">
+      <div class="d-flex align-items-end justify-content-between flex-wrap gap-3 mb-4">
+        <div>
+          <p class="eyebrow text-secondary mb-2">THE UPDATED ROTATION · <span id="productCountLabel">17 ITEMS</span></p>
+          <h2 class="section-title mb-0">CYBER GEAR (UPDATED)<span class="text-success">.</span></h2>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <input id="productSearch" type="search" class="form-control form-control-sm py-2 px-3" style="width:210px" placeholder="Search tools or gear...">
+          <select id="productSort" class="form-select form-select-sm py-2 px-3" style="width:185px" aria-label="Sort products">
+            <option value="featured">Sort: Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+            <option value="name">Name: A–Z</option>
+          </select>
+          <label class="d-flex align-items-center gap-1 small fw-bold px-2 py-2 border border-dark bg-white" style="cursor:pointer">
+            <input type="checkbox" id="inStockOnly" class="form-check-input m-0 rounded-0 border-dark">
+            <span>IN STOCK</span>
+          </label>
+          <button type="button" class="btn btn-dark btn-sm py-2 px-3" id="searchBtn">SEARCH</button>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 mb-4" id="categoryFilters">
+        <button type="button" class="filter-btn active" data-category="">ALL</button>
+        <button type="button" class="filter-btn" data-category="malware-analysis">MALWARE</button>
+        <button type="button" class="filter-btn" data-category="hardware-tools">RF / HARDWARE</button>
+        <button type="button" class="filter-btn" data-category="network-tools">NETWORK</button>
+        <button type="button" class="filter-btn" data-category="security-hardware">PRIVACY &amp; KEYS</button>
+        <button type="button" class="filter-btn" data-category="books">BOOKS</button>
+        <button type="button" class="filter-btn" data-category="apparel">APPAREL</button>
+      </div>
+
+      <div class="row g-4" id="productGrid"></div>
+    </section>
+
+    <section id="about" class="manifesto py-5">
+      <div class="container-fluid px-4 px-lg-5 py-lg-4">
+        <div class="row align-items-end g-4">
+          <div class="col-lg-7">
+            <p class="eyebrow mb-4">STUDENT &amp; LAB 10 GUIDELINES (UPDATED)</p>
+            <p class="manifesto-text mb-0">SAFE LABS.<br>REAL SKILLS.<br>ZERO NOISE.</p>
+          </div>
+          <div class="col-lg-5">
+            <p class="fs-5 fw-semibold">Void in Vaccum Store equips students and blue team learners with ethical, accessible security gear.</p>
+            <p class="mb-4">All hardware and tools provided in this store are intended strictly for educational, defensive, and authorized lab testing. Always follow your institution's acceptable use policy.</p>
+            <a class="btn btn-dark px-4 py-3" href="#products">BROWSE THE LAB DROP ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container-fluid px-4 px-lg-5 py-5">
+      <div class="row g-4 py-3">
+        <div class="col-md-4">
+          <div class="feature-number">01<span class="text-success">.</span></div>
+          <h3 class="h5 fw-bold">ETHICAL LEARNING</h3>
+          <p class="text-secondary mb-0">100% defensive and isolated-lab coursework tools for malware triage and packet inspection.</p>
+        </div>
+        <div class="col-md-4">
+          <div class="feature-number">02<span class="text-success">.</span></div>
+          <h3 class="h5 fw-bold">UNIVERSITY READY</h3>
+          <p class="text-secondary mb-0">Tested for student security labs, blue team exercises, and hardware 2FA practice.</p>
+        </div>
+        <div class="col-md-4">
+          <div class="feature-number">03<span class="text-success">.</span></div>
+          <h3 class="h5 fw-bold">UPDATED NEST PIPELINE</h3>
+          <p class="text-secondary mb-0">Every call flows through Middleware, RateLimitGuard, ApiKeyGuard, Interceptor, Pipes, Service, and AllExceptionsFilter.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live NestJS Request Pipeline Inspector & Staff Console -->
+    <section id="pipeline" class="container-fluid px-4 px-lg-5 pb-5">
+      <div class="dark-panel p-4 p-lg-5">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+          <div>
+            <p class="eyebrow text-white-50 mb-2">LIVE REQUEST LIFECYCLE · UPDATED LAB 10 · META.PIPELINE</p>
+            <h2 class="section-title mb-0">NESTJS PIPELINE (UPDATED)<span style="color:var(--acid)">.</span></h2>
+          </div>
+          <div class="d-flex flex-wrap gap-2 small">
+            <span class="border border-secondary px-2 py-1" id="pipeMetaReq">REQ: —</span>
+            <span class="border border-secondary px-2 py-1" id="pipeMetaStatus">STATUS: —</span>
+            <span class="border border-secondary px-2 py-1" id="pipeMetaTime">TIME: —</span>
+            <span class="border border-secondary px-2 py-1" id="pipeMetaRate">RATE LIMIT: —</span>
+          </div>
+        </div>
+
+        <div class="pipe-grid mb-4" id="pipelineStageGrid"></div>
+
+        <div class="d-flex flex-wrap gap-2 mb-4 align-items-center">
+          <span class="eyebrow text-white-50 me-2">PROBE BRANCHES:</span>
+          <button type="button" class="filter-btn-dark probe-btn" data-probe="spec">GET /pipeline</button>
+          <button type="button" class="filter-btn-dark probe-btn" data-probe="health">GET /health</button>
+          <button type="button" class="filter-btn-dark probe-btn" data-probe="bad-filter">[Pipe 400] Bad Filter</button>
+          <button type="button" class="filter-btn-dark probe-btn" data-probe="bad-id">[Pipe 400] Bad ID</button>
+          <button type="button" class="filter-btn-dark probe-btn" data-probe="not-found">[Service 404] Product #999</button>
+          <button type="button" class="filter-btn-dark probe-btn" data-probe="no-key">[Guard 401] /orders (No Key)</button>
+          <button type="button" class="filter-btn-dark probe-btn" data-probe="with-key">[Guard 200] /orders (Staff Key)</button>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="eyebrow text-white-50">RECENT REQUESTS</span>
+              <small class="text-white-50" id="historyCountLabel">0 calls</small>
+            </div>
+            <div class="d-flex flex-column gap-2" id="pipelineHistoryList" style="max-height:290px;overflow-y:auto"></div>
+          </div>
+          <div class="col-lg-7">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="eyebrow text-white-50" id="traceHeading">EXECUTION TRACE</span>
+              <button type="button" class="filter-btn-dark" id="toggleRawJsonBtn">SHOW JSON PAYLOAD</button>
+            </div>
+            <div class="trace-box" id="pipelineTraceSteps">
+              <div class="text-white-50">Waiting for first API call…</div>
+            </div>
+            <pre class="json-box mt-2 d-none" id="pipelineRawJson"></pre>
+          </div>
+        </div>
+
+        <!-- Staff @AdminOnly() Console -->
+        <div class="border-top border-secondary mt-4 pt-4">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div>
+              <span class="eyebrow" style="color:var(--acid)">STAFF CONSOLE (@AdminOnly / ApiKeyGuard)</span>
+              <p class="small text-white-50 mb-0">Protected routes require header <code>x-api-key</code> (default lab key: <code>void-lab-admin</code>).</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap align-items-center">
+              <input id="staffApiKey" type="text" class="form-control form-control-sm" style="width:190px" placeholder="x-api-key header value" value="void-lab-admin">
+              <button type="button" class="filter-btn-dark" id="fillStaffKeyBtn">DEMO KEY</button>
+              <button type="button" class="filter-btn-dark" id="clearStaffKeyBtn">CLEAR KEY</button>
+              <button type="button" class="btn btn-acid btn-sm px-3" id="loadStaffOrdersBtn">ORDERS</button>
+              <button type="button" class="btn btn-outline-light btn-sm px-3" id="loadStaffSubsBtn">SUBSCRIBERS</button>
+              <button type="button" class="btn btn-outline-light btn-sm px-3" id="toggleAddProductBtn">+ NEW PRODUCT</button>
+            </div>
+          </div>
+
+          <form id="staffProductForm" class="row g-2 p-3 border border-secondary mb-3 d-none">
+            <div class="col-12"><span class="eyebrow text-white-50">POST /products (@AdminOnly + SchemaValidationPipe)</span></div>
+            <div class="col-md-4">
+              <input id="newProdName" class="form-control form-control-sm" type="text" placeholder="Product name (min 3 chars)" required>
+            </div>
+            <div class="col-md-3">
+              <select id="newProdCategory" class="form-select form-select-sm" required>
+                <option value="network-tools">network-tools</option>
+                <option value="malware-analysis">malware-analysis</option>
+                <option value="hardware-tools">hardware-tools</option>
+                <option value="security-hardware">security-hardware</option>
+                <option value="books">books</option>
+                <option value="apparel">apparel</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <input id="newProdPrice" class="form-control form-control-sm" type="number" min="1" step="1" placeholder="Price ($)" required>
+            </div>
+            <div class="col-md-3">
+              <input id="newProdStock" class="form-control form-control-sm" type="number" min="0" step="1" placeholder="Stock (default 10)">
+            </div>
+            <div class="col-md-8">
+              <input id="newProdDesc" class="form-control form-control-sm" type="text" placeholder="Description (min 10 chars)" required>
+            </div>
+            <div class="col-md-4">
+              <input id="newProdTag" class="form-control form-control-sm" type="text" placeholder="Tag (e.g. BLUE TEAM)">
+            </div>
+            <div class="col-md-5">
+              <input id="newProdImage" class="form-control form-control-sm" type="url" placeholder="https://... image URL (optional)">
+            </div>
+            <div class="col-md-5">
+              <input id="newProdUseCase" class="form-control form-control-sm" type="text" placeholder="Use case (optional)">
+            </div>
+            <div class="col-md-2">
+              <button type="submit" class="btn btn-acid btn-sm w-100">CREATE ↗</button>
+            </div>
+          </form>
+
+          <div id="staffConsoleOutput" class="small text-white-50">Use the Staff buttons above with or without an API key to observe <code>ApiKeyGuard</code> (200 vs 401) in the pipeline.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="reviews" class="container-fluid px-4 px-lg-5 py-5">
+      <div class="d-flex align-items-end justify-content-between flex-wrap gap-3 mb-4">
+        <div>
+          <p class="eyebrow text-secondary mb-2">UPDATED FIELD REPORTS · <span id="reviewsSummaryMeta">LOADING…</span></p>
+          <h2 class="section-title mb-0">REAL ONES ONLY<span class="text-success">.</span></h2>
+        </div>
+        <div class="d-flex flex-wrap gap-2" id="reviewRatingFilters">
+          <button type="button" class="filter-btn active" data-rating="">ALL</button>
+          <button type="button" class="filter-btn" data-rating="5">5 ★</button>
+          <button type="button" class="filter-btn" data-rating="4">4 ★</button>
+          <button type="button" class="filter-btn" data-rating="3">3 ★</button>
+          <button type="button" class="filter-btn" data-rating="2">2 ★</button>
+          <button type="button" class="filter-btn" data-rating="1">1 ★</button>
+        </div>
+      </div>
+      <div class="row g-3" id="reviewsGrid"></div>
+
+      <div class="review-card p-4 mt-4">
+        <p class="eyebrow text-secondary mb-3">SUBMIT A LAB REVIEW</p>
+        <form id="reviewForm" class="row g-3 align-items-end">
+          <div class="col-md-3">
+            <label class="form-label small fw-bold" for="reviewAuthor">OPERATOR / NAME</label>
+            <input id="reviewAuthor" class="form-control py-2" type="text" placeholder="e.g. R. TARIQ" required>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold" for="reviewRating">RATING</label>
+            <select id="reviewRating" class="form-select py-2">
+              <option value="5">5 ★</option>
+              <option value="4">4 ★</option>
+              <option value="3">3 ★</option>
+              <option value="2">2 ★</option>
+              <option value="1">1 ★</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold" for="reviewProduct">GEAR (OPTIONAL)</label>
+            <select id="reviewProduct" class="form-select py-2">
+              <option value="">General Lab Review</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold" for="reviewTag">ROLE / TAG</label>
+            <input id="reviewTag" class="form-control py-2" type="text" placeholder="LAB OPERATOR">
+          </div>
+          <div class="col-md-10">
+            <label class="form-label small fw-bold" for="reviewComment">COMMENT (MIN 10 CHARS)</label>
+            <input id="reviewComment" class="form-control py-2" type="text" placeholder="Share how the gear performed in your lab" required>
+          </div>
+          <div class="col-md-2">
+            <button class="btn btn-dark w-100 py-2" type="submit">POST ↗</button>
+          </div>
+        </form>
+        <small id="reviewStatus" class="text-secondary d-block mt-2"></small>
+      </div>
+    </section>
+
+    <section id="cart" class="container-fluid px-4 px-lg-5 pb-5">
+      <div class="dark-panel p-4 p-lg-5">
+        <div class="row g-4 align-items-start">
+          <div class="col-lg-5">
+            <p class="eyebrow text-white-50">UPDATED BAG COMPONENT</p>
+            <h2 class="section-title mb-3">THE BAG (UPDATED)<span style="color:var(--acid)">.</span></h2>
+            <p class="text-white-50 mb-3">Add cyber tools and apparel from the drop above, adjust quantities (up to 10 per item or available stock), and review your items before checkout.</p>
+            <div class="small border border-secondary p-3 text-white-50" id="freeShippingHint">
+              Standard shipping is $5 — free on orders of $100 or more. Campus pickup is always free.
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="border-bottom border-secondary pb-3 mb-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <span class="fw-bold">YOUR BAG</span>
+              <div class="d-flex align-items-center gap-3">
+                <span class="text-white-50" id="bagSummaryLabel">0 ITEMS · $0</span>
+                <button type="button" class="filter-btn-dark" id="clearBagBtn">CLEAR BAG</button>
+              </div>
+            </div>
+            <div id="bagItems"></div>
+            <div class="d-flex justify-content-between align-items-center pt-3 pb-3">
+              <span class="eyebrow text-white-50">SUBTOTAL (PRE-SHIPPING)</span>
+              <span class="h4 fw-bold mb-0" style="color:var(--acid)" id="bagTotal">$0</span>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+              <a href="#products" class="btn btn-acid flex-fill py-3">BACK TO THE GEAR ↗</a>
+              <a href="#checkout" class="btn btn-outline-light flex-fill py-3">PROCEED TO CHECKOUT</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="checkout" class="container-fluid px-4 px-lg-5 py-5">
+      <div class="row g-5 align-items-start">
+        <div class="col-lg-7">
+          <p class="eyebrow text-secondary">UPDATED DISPATCH &amp; PROMO ENGINE</p>
+          <h2 class="section-title mb-4">CHECKOUT (UPDATED)<span class="text-success">.</span></h2>
+          <form id="checkoutForm" novalidate>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold" for="firstName">FIRST NAME</label>
+                <input id="firstName" class="form-control py-3" type="text" placeholder="Faizan" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold" for="lastName">LAST NAME</label>
+                <input id="lastName" class="form-control py-3" type="text" placeholder="Tariq" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-bold" for="email">EMAIL ADDRESS</label>
+                <input id="email" class="form-control py-3" type="email" placeholder="faizan@students.au.edu.pk" required>
+              </div>
+              <div class="col-md-8">
+                <label class="form-label small fw-bold" for="address">DELIVERY ADDRESS</label>
+                <input id="address" class="form-control py-3" type="text" placeholder="Campus H-10, Block B" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-bold" for="city">CITY</label>
+                <input id="city" class="form-control py-3" type="text" placeholder="Islamabad" required>
+              </div>
+              <div class="col-md-7">
+                <label class="form-label small fw-bold" for="shippingMethod">SHIPPING METHOD</label>
+                <select id="shippingMethod" class="form-select py-3">
+                  <option value="standard">Standard (3–5 days) — $5 (Free $100+)</option>
+                  <option value="express">Express (1–2 days) — $12</option>
+                  <option value="pickup">Campus pickup — Free</option>
+                </select>
+              </div>
+              <div class="col-md-5">
+                <label class="form-label small fw-bold" for="promoCode">PROMO CODE (OPTIONAL)</label>
+                <input id="promoCode" class="form-control py-3 text-uppercase" type="text" placeholder="BLUETEAM10 or STUDENT15">
+              </div>
+              <div class="col-12">
+                <div class="summary-box">
+                  <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-secondary fw-bold">SUBTOTAL</span>
+                    <span id="quoteSubtotal" class="fw-bold">$0</span>
+                  </div>
+                  <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-secondary fw-bold">PROMO DISCOUNT <span id="quotePromoLabel" class="text-success"></span></span>
+                    <span id="quoteDiscount" class="fw-bold">-$0</span>
+                  </div>
+                  <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-secondary fw-bold">SHIPPING</span>
+                    <span id="quoteShipping" class="fw-bold">$0</span>
+                  </div>
+                  <div class="border-top pt-2 d-flex justify-content-between align-items-center">
+                    <span class="eyebrow">ESTIMATED TOTAL <small class="text-secondary fw-normal">(server-verified)</small></span>
+                    <span id="quoteTotal" class="h5 fw-bold mb-0">$0</span>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="form-check">
+                  <input class="form-check-input rounded-0 border-dark" type="checkbox" id="ethicsAccepted">
+                  <label class="form-check-label small" for="ethicsAccepted">I will use this gear only for learning, on systems I own or am authorized to test.</label>
+                </div>
+              </div>
+              <div class="col-12">
+                <button class="btn btn-dark w-100 py-3" type="submit">PLACE ORDER ↗</button>
+              </div>
+            </div>
+          </form>
+          <div id="checkoutStatus" class="mt-3 small"></div>
+        </div>
+
+        <div class="col-lg-5" id="track">
+          <div class="dark-panel p-4">
+            <p class="eyebrow text-white-50 mb-2">UPDATED ORDER LOOKUP</p>
+            <h3 class="h2 fw-black mb-3" style="font-weight:900;letter-spacing:-.05em">TRACK ORDER (UPDATED)<span style="color:var(--acid)">.</span></h3>
+            <p class="small text-white-50 mb-3">Look up your order with both your order number and the email address used at checkout.</p>
+            <form id="trackForm" class="row g-2">
+              <div class="col-12">
+                <label class="form-label small fw-bold text-white-50" for="trackOrderNumber">ORDER NUMBER</label>
+                <input id="trackOrderNumber" class="form-control py-2 text-uppercase" type="text" placeholder="VOID-7701" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-bold text-white-50" for="trackEmail">EMAIL ADDRESS</label>
+                <input id="trackEmail" class="form-control py-2" type="email" placeholder="faizan@securitylab.edu" required>
+              </div>
+              <div class="col-12 d-flex gap-2 mt-3">
+                <button class="btn btn-acid flex-fill py-2" type="submit">TRACK ↗</button>
+                <button class="btn btn-outline-light py-2 px-3" type="button" id="fillDemoTrackBtn">DEMO VOID-7701</button>
+              </div>
+            </form>
+            <div id="trackResult" class="mt-3 small"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="container-fluid px-4 px-lg-5 py-5 border-top">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-6">
+          <p class="eyebrow text-secondary mb-2">STAY IN THE LOOP</p>
+          <h2 class="section-title">NO SPAM.<br>JUST SIGNAL.</h2>
+        </div>
+        <div class="col-lg-6">
+          <p class="text-secondary">Lab hardware restocks, blue team notes, and new educational kits.</p>
+          <form id="newsletterForm" class="d-flex gap-2">
+            <label class="visually-hidden" for="newsletter">Email address</label>
+            <input id="newsletter" type="email" class="form-control py-3" placeholder="Email address" required>
+            <button type="submit" class="btn btn-dark px-4">SIGN UP ↗</button>
+          </form>
+          <small id="newsletterStatus" class="text-secondary d-block mt-2">Get updates on new lab kits, hardware drops, and restocks.</small>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="dark-panel px-4 px-lg-5 py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+      <a class="text-decoration-none text-white brand fs-4" href="#home">VOID IN<br>VACCUM<span style="color:var(--acid)">.</span></a>
+      <div class="d-flex gap-3 flex-wrap small">
+        <a class="footer-link" href="#products">SHOP</a>
+        <a class="footer-link" href="#about">OUR LAB</a>
+        <a class="footer-link" href="#pipeline">PIPELINE</a>
+        <a class="footer-link" href="#reviews">REVIEWS</a>
+        <a class="footer-link" href="#track">TRACK</a>
+        <a class="footer-link" href="#checkout">CHECKOUT</a>
+        <a class="footer-link" href="#contact">SIGNAL</a>
+      </div>
+      <small class="text-white-50">&copy; 2026 VOID IN VACCUM STORE &middot; FSWD LAB 10 (UPDATED) &middot; FAIZAN.</small>
+    </div>
+  </footer>
+
+  <!-- Product Detail Modal -->
+  <div id="productModalBackdrop" class="void-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="void-modal">
+      <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+        <div>
+          <span class="tag d-inline-block mb-2" id="modalTag">TAG</span>
+          <h3 class="h4 product-name mb-0" id="modalTitle">PRODUCT</h3>
+        </div>
+        <button type="button" class="btn btn-outline-dark btn-sm" id="modalCloseBtn">CLOSE ×</button>
+      </div>
+      <div class="row g-3 align-items-start">
+        <div class="col-md-5">
+          <img id="modalImage" src="" alt="" class="w-100 product-image" style="height:220px">
+        </div>
+        <div class="col-md-7">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div>
+              <span class="h4 fw-bold mb-0" id="modalPrice">$0</span>
+              <span class="compare-price ms-2 d-none" id="modalComparePrice"></span>
+            </div>
+            <span class="small fw-bold" id="modalRating">★ 0</span>
+          </div>
+          <p class="small mb-2" id="modalDesc"></p>
+          <p class="small mb-2"><strong>LAB USE CASE:</strong> <span id="modalUseCase"></span></p>
+          <p class="small mb-2"><strong>STOCK STATUS:</strong> <span id="modalStock"></span></p>
+          <ul class="small ps-3 mb-3" id="modalHighlights"></ul>
+          <button type="button" class="btn btn-dark w-100 py-2" id="modalAddBtn">ADD TO BAG +</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const urlApi = new URLSearchParams(location.search).get('api');
+    if (urlApi) {
+      try { sessionStorage.setItem('VOID_API_BASE', urlApi.replace(/\/$/, '')); } catch {}
+    }
+    let apiBase = window.VOID_API_BASE || (urlApi ? urlApi.replace(/\/$/, '') : '') || (() => {
+      try { return sessionStorage.getItem('VOID_API_BASE') || ''; } catch { return ''; }
+    })();
+    let apiBasePromise = null;
+    let apiOnline = false;
+
+    async function resolveApiBase() {
+      if (apiBase) return apiBase;
+      if (!apiBasePromise) {
+        apiBasePromise = (async () => {
+          const sameOrigin = location.protocol.startsWith('http') ? [location.origin] : [];
+          for (const candidate of [...sameOrigin, 'http://localhost:3000', 'http://localhost:3001']) {
+            try {
+              const res = await fetch(`${candidate}/`);
+              if (!res.ok) continue;
+              const info = await res.json();
+              const name = info?.data?.name || info?.name;
+              if (name === 'VOID IN VACCUM STORE API') {
+                apiBase = candidate;
+                return apiBase;
+              }
+            } catch {
+              // Try next port
+            }
+          }
+          apiBase = 'http://localhost:3000';
+          return apiBase;
+        })();
+      }
+      return apiBasePromise;
+    }
+
+    const FALLBACK_PRODUCTS = [
+      { id: 1, name: 'Malware Triage USB Stick', category: 'malware-analysis', description: 'Hardware write-blocked USB drive used for safe static malware inspection and testing files in isolated lab environments.', price: 35, compareAtPrice: 42, tag: 'MALWARE ANALYSIS', imageUrl: 'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=600&q=80', stock: 25, rating: 4.8, reviewCount: 64, highlights: ['Physical write-block switch', '64 GB, USB 3.2', 'Pre-loaded open-source triage toolkit'], useCase: 'Static analysis in an air-gapped lab VM' },
+      { id: 2, name: 'RF Signal Sender & SDR Module', category: 'hardware-tools', description: 'Educational sub-GHz radio frequency sender and receiver for learning wireless signal analysis and communication protocols.', price: 49, tag: 'RF TOOL', imageUrl: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80', stock: 15, rating: 4.6, reviewCount: 38, highlights: ['300–928 MHz receive range', 'Low-power, licence-free bands only', 'Works with GNU Radio & URH'], useCase: 'Learning modulation on your own test devices' },
+      { id: 3, name: 'Ethernet Packet Tap Tool', category: 'network-tools', description: 'Simple passive network tap used to capture traffic and practice network inspection using Wireshark.', price: 29, tag: 'PACKET CAPTURE', imageUrl: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=600&q=80', stock: 30, rating: 4.7, reviewCount: 51, highlights: ['Passive 10/100 tap, no power needed', 'Fails open — never drops the link', 'Pocket-sized aluminium case'], useCase: 'Watching your home-lab traffic in Wireshark' },
+      { id: 4, name: 'Cyber Security Blue Team T-Shirt', category: 'apparel', description: 'Comfortable cotton t-shirt with clean cyber security logo for students and analysts.', price: 25, tag: 'APPAREL', imageUrl: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80', stock: 40, rating: 4.9, reviewCount: 112, highlights: ['220 gsm organic cotton', 'Pre-shrunk, unisex fit', 'Sizes S–XXL'], useCase: 'CTF weekends and SOC night shifts' },
+      { id: 5, name: 'Cyber Security Analyst Cap', category: 'apparel', description: 'Black cotton baseball cap with embroidered security terminal text.', price: 20, tag: 'APPAREL', imageUrl: 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=600&q=80', stock: 35, rating: 4.5, reviewCount: 27, highlights: ['Embroidered `$ whoami` logo', 'Adjustable strap', 'One size'], useCase: 'Everyday wear for defenders' },
+      { id: 6, name: 'Hardware Security Key (FIDO2)', category: 'security-hardware', description: 'USB hardware key for two-factor authentication and access control practice.', price: 45, compareAtPrice: 55, tag: 'SECURITY HARDWARE', imageUrl: 'https://images.unsplash.com/photo-1563770660941-20978e870e26?auto=format&fit=crop&w=600&q=80', stock: 4, rating: 4.9, reviewCount: 89, highlights: ['FIDO2 / WebAuthn / U2F', 'USB-A + NFC', 'Phishing-resistant sign-in'], useCase: 'Locking down your own accounts' },
+      { id: 7, name: 'Raspberry Pi SOC Sensor Kit', category: 'network-tools', description: 'Pi 4 (4 GB) in a clear case with a pre-flashed SD card running Suricata IDS and Pi-hole. Build a mini security operations centre for your home network.', price: 89, compareAtPrice: 99, tag: 'BLUE TEAM', imageUrl: '/assets/products/soc-sensor-kit.jpg', stock: 18, rating: 4.9, reviewCount: 73, highlights: ['Suricata IDS + Pi-hole DNS filtering', 'Step-by-step SOC lab guide', 'Gigabit ethernet, 32 GB SD'], useCase: 'Detecting threats on your own home network' },
+      { id: 8, name: 'Wi-Fi Audit Adapter (Monitor Mode)', category: 'network-tools', description: 'Dual-band USB Wi-Fi adapter with monitor mode support for Kali and Wireshark. For auditing the security of networks you own or have written permission to test.', price: 39, tag: 'WIRELESS AUDIT', imageUrl: '/assets/products/wifi-audit-adapter.jpg', stock: 22, rating: 4.6, reviewCount: 58, highlights: ['2.4 / 5 GHz, dual antennas', 'Monitor mode on Linux', 'Ships with a written-permission template'], useCase: 'Checking your own Wi-Fi for weak settings' },
+      { id: 9, name: 'Managed Lab Switch (Port Mirroring)', category: 'network-tools', description: '8-port gigabit managed switch with VLANs and SPAN port mirroring. Segment your home lab and copy traffic to an IDS sensor.', price: 59, tag: 'NETWORK LAB', imageUrl: '/assets/products/lab-switch.jpg', stock: 14, rating: 4.7, reviewCount: 41, highlights: ['802.1Q VLANs', 'SPAN / port mirroring', 'Fanless metal case'], useCase: 'Isolating lab VMs from your home network' },
+      { id: 10, name: 'USB Data Blocker (2-Pack)', category: 'security-hardware', description: 'Inline USB adapters that pass power but cut the data lines, so public charging ports cannot talk to your phone (stops "juice jacking").', price: 12, tag: 'PRIVACY', imageUrl: '/assets/products/usb-data-blocker.jpg', stock: 60, rating: 4.8, reviewCount: 134, highlights: ['Power only, no data pins', 'Up to 2.4 A charging', 'Keyring-sized'], useCase: 'Charging safely at airports and cafés' },
+      { id: 11, name: 'Encrypted Keypad USB Drive', category: 'security-hardware', description: 'Hardware AES-256 encrypted flash drive unlocked with an on-device PIN. Works on any OS with no software, and wipes itself after repeated wrong PINs.', price: 79, compareAtPrice: 95, tag: 'ENCRYPTION', imageUrl: '/assets/products/encrypted-keypad-drive.jpg', stock: 9, rating: 4.8, reviewCount: 46, highlights: ['Hardware AES-256-XTS', 'Brute-force self-wipe', '32 GB, USB 3.2'], useCase: 'Carrying evidence and reports safely' },
+      { id: 12, name: 'Faraday Privacy Pouch', category: 'security-hardware', description: 'Signal-blocking pouch lined with shielding fabric. Blocks Wi-Fi, Bluetooth, cellular, GPS and RFID for phones and car key fobs.', price: 22, tag: 'PRIVACY', imageUrl: '/assets/products/faraday-pouch.jpg', stock: 45, rating: 4.7, reviewCount: 88, highlights: ['Double-layer shielding', 'Fits phones up to 6.9"', 'Stops key-fob relay attacks'], useCase: 'Device-free meetings and protecting car keys' },
+      { id: 13, name: 'Webcam Privacy Covers (3-Pack)', category: 'security-hardware', description: 'Ultra-thin 0.7 mm sliding covers for laptop, tablet and phone cameras. Stick on once and slide shut when you are not on a call.', price: 8, tag: 'PRIVACY', imageUrl: '/assets/products/webcam-covers.jpg', stock: 120, rating: 4.6, reviewCount: 210, highlights: ['0.7 mm, laptop lid still closes', 'Residue-free adhesive', '3 covers per pack'], useCase: 'Everyday camera privacy' },
+      { id: 14, name: 'UART / JTAG Hardware Debug Adapter', category: 'hardware-tools', description: 'USB-C adapter for UART, SPI, I2C and JTAG with jumper leads. Learn embedded security by reading the serial console of your own routers and dev boards.', price: 34, tag: 'HARDWARE HACKING', imageUrl: '/assets/products/debug-adapter.jpg', stock: 20, rating: 4.5, reviewCount: 33, highlights: ['UART / SPI / I2C / JTAG', '1.8 V – 5 V logic', 'Works with OpenOCD'], useCase: 'Firmware labs on devices you own' },
+      { id: 15, name: 'Blue Team Field Manual', category: 'books', description: 'Pocket reference of incident response commands for Windows, Linux and network defence, organised around the NIST Cybersecurity Framework.', price: 18, tag: 'BOOK', imageUrl: '/assets/products/field-manual.jpg', stock: 50, rating: 4.8, reviewCount: 97, highlights: ['Identify · Protect · Detect · Respond · Recover', 'Windows, Linux & network commands', 'Pocket-sized, lay-flat binding'], useCase: 'Quick reference on a SOC shift' },
+      { id: 16, name: 'Malware Analysis Lab Guide', category: 'books', description: 'Hands-on course book for safe static and dynamic analysis: build an isolated lab VM, then work through real samples with Ghidra, x64dbg and Wireshark.', price: 45, tag: 'BOOK', imageUrl: '/assets/products/malware-lab-guide.jpg', stock: 25, rating: 4.9, reviewCount: 62, highlights: ['Isolated-lab setup chapter first', 'Ghidra, x64dbg, Wireshark', 'Pairs with the Triage USB Stick'], useCase: 'Self-study for malware analysis' },
+      { id: 17, name: 'Blue Team Hoodie', category: 'apparel', description: 'Heavyweight 400 gsm black cotton hoodie with an embroidered acid-green shield. Warm enough for the server room.', price: 48, tag: 'APPAREL', imageUrl: '/assets/products/blue-team-hoodie.jpg', stock: 30, rating: 4.9, reviewCount: 76, highlights: ['400 gsm brushed cotton', 'Embroidered shield', 'Sizes S–XXL'], useCase: 'CTF nights and cold server rooms' }
+    ];
+
+    const FALLBACK_REVIEWS = [
+      { id: 1, rating: 5, comment: 'The write-blocked triage drive made setting up our university static analysis lab painless. Clean build, solid switch.', author: 'F. Malik', tag: 'Threat Analyst', productId: 1, productName: 'Malware Triage USB Stick' },
+      { id: 2, rating: 5, comment: "The blue team tee is top quality. Heavy fabric, didn't shrink, and the print still looks new after a semester.", author: 'S. Ahmed', tag: 'Incident Responder', productId: 4, productName: 'Cyber Security Blue Team T-Shirt' },
+      { id: 3, rating: 4, comment: 'Great for seeing signals from my own garage remote in URH. Range is modest, which is fine for a learning kit.', author: 'A. Khan', tag: 'Security Researcher', productId: 2, productName: 'RF Signal Sender & SDR Module' }
+    ];
+
+    const PIPELINE_NODES = [
+      { key: 'middleware', label: '1. Middleware', name: 'RequestContextMiddleware' },
+      { key: 'guard-rate', label: '2a. Guard', name: 'RateLimitGuard' },
+      { key: 'guard-key', label: '2b. Guard', name: 'ApiKeyGuard' },
+      { key: 'interceptor-in', label: '3. Interceptor', name: 'Before Handler (5s)' },
+      { key: 'pipe', label: '4. Pipe', name: 'Validation / ParseId' },
+      { key: 'controller', label: '5. Controller', name: '*Controller' },
+      { key: 'service', label: '6. Service', name: '*Service' },
+      { key: 'end', label: '7. Out / Filter', name: 'Envelope / Filter' }
+    ];
+
+    const PROMO_RATES = { BLUETEAM10: 0.1, STUDENT15: 0.15 };
+
+    let allProducts = [...FALLBACK_PRODUCTS];
+    let bag = [];
+    let activeCategory = '';
+    let activeRatingFilter = '';
+    let pipelineHistory = [];
+    let selectedTraceIdx = 0;
+    let showRawJson = false;
+    let modalProductId = null;
+
+    function escapeHtml(text) {
+      return String(text ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function imageSrc(url) {
+      const s = String(url || '');
+      if (!s.startsWith('/assets/')) return s;
+      if (location.protocol.startsWith('http') && location.pathname.startsWith('/store')) return s;
+      return s.slice(1);
+    }
+
+    function setApiStatus(online, text) {
+      apiOnline = online;
+      const dot = document.getElementById('apiStatusDot');
+      const label = document.getElementById('apiStatusText');
+      dot.classList.toggle('offline', !online);
+      label.textContent = text;
+    }
+
+    async function api(path, options = {}) {
+      const base = await resolveApiBase();
+      const method = options.method || (options.body ? 'POST' : 'GET');
+      const headers = { ...(options.headers || {}) };
+      if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+
+      let res;
+      try {
+        res = await fetch(`${base}${path}`, {
+          method,
+          headers,
+          body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+        });
+      } catch (networkErr) {
+        setApiStatus(false, 'API OFFLINE');
+        throw networkErr;
+      }
+
+      const json = await res.json().catch(() => ({}));
+      const meta = json.meta || {};
+      const rateLimit = res.headers.get('x-ratelimit-limit');
+      const rateRem = res.headers.get('x-ratelimit-remaining');
+      const reqId = res.headers.get('x-request-id') || meta.requestId || '—';
+      const durationMs = meta.durationMs !== undefined ? meta.durationMs : res.headers.get('x-response-time');
+
+      setApiStatus(true, `API LIVE · ${meta.durationMs ?? '?'}ms`);
+
+      pipelineHistory.unshift({
+        method,
+        path,
+        status: res.status,
+        success: res.ok && json.success !== false,
+        requestId: reqId,
+        durationMs: typeof durationMs === 'number' ? `${durationMs}ms` : (durationMs || '—'),
+        rateLimit: rateLimit ? `${rateRem ?? '?'}/${rateLimit}` : '—',
+        pipeline: Array.isArray(meta.pipeline) ? meta.pipeline : [],
+        payload: json,
+      });
+      if (pipelineHistory.length > 15) pipelineHistory.pop();
+      selectedTraceIdx = 0;
+      renderPipelineInspector();
+
+      if (!res.ok || json.success === false) {
+        const err = json.error || {};
+        const details = (err.details || []).map(d => `${d.field} ${d.message}`).join(', ');
+        const error = new Error(details || err.message || `Request failed (${res.status})`);
+        error.status = res.status;
+        error.payload = json;
+        throw error;
+      }
+
+      return json.data;
+    }
+
+    function computeNodeStates(entry) {
+      const steps = entry?.pipeline || [];
+      const states = Object.fromEntries(PIPELINE_NODES.map(n => [n.key, { status: 'skipped', detail: 'Not triggered' }]));
+      if (!steps.length) return states;
+
+      const byKey = new Map();
+      let interceptorCount = 0;
+      let hasFilter = false;
+      let lastNonFilterKey = null;
+
+      for (const s of steps) {
+        let key = null;
+        if (s.stage === 'middleware') key = 'middleware';
+        else if (s.stage === 'guard' && s.name === 'RateLimitGuard') key = 'guard-rate';
+        else if (s.stage === 'guard' && s.name === 'ApiKeyGuard') key = 'guard-key';
+        else if (s.stage === 'interceptor') {
+          interceptorCount += 1;
+          key = interceptorCount === 1 ? 'interceptor-in' : 'end';
+        } else if (s.stage === 'pipe') key = 'pipe';
+        else if (s.stage === 'controller') key = 'controller';
+        else if (s.stage === 'service') key = 'service';
+        else if (s.stage === 'filter') {
+          hasFilter = true;
+          key = 'end';
+        }
+
+        if (key) {
+          byKey.set(key, s);
+          if (s.stage !== 'filter') lastNonFilterKey = key;
+        }
+      }
+
+      for (const node of PIPELINE_NODES) {
+        const step = byKey.get(node.key);
+        if (step) {
+          states[node.key] = {
+            status: step.stage === 'filter' ? 'fail' : 'pass',
+            detail: step.detail || step.name,
+            stepName: step.name,
+          };
+        }
+      }
+
+      if (hasFilter) {
+        // If route was 404 (not found), error happens at controller/router stage after interceptor-in
+        if (lastNonFilterKey === 'interceptor-in') {
+          states.controller = { status: 'fail', detail: 'Route not matched (404)' };
+        } else if (lastNonFilterKey && states[lastNonFilterKey]) {
+          states[lastNonFilterKey].status = 'fail';
+        }
+        states.end.status = 'fail';
+        states.end.stepName = 'AllExceptionsFilter';
+      }
+
+      return states;
+    }
+
+    function renderPipelineInspector() {
+      const grid = document.getElementById('pipelineStageGrid');
+      const historyEl = document.getElementById('pipelineHistoryList');
+      const stepsEl = document.getElementById('pipelineTraceSteps');
+      const rawEl = document.getElementById('pipelineRawJson');
+      const entry = pipelineHistory[selectedTraceIdx];
+
+      document.getElementById('historyCountLabel').textContent = `${pipelineHistory.length} call${pipelineHistory.length === 1 ? '' : 's'}`;
+
+      if (!entry) {
+        grid.innerHTML = PIPELINE_NODES.map(n => `
+          <div class="pipe-node skipped">
+            <div class="pipe-idx">${escapeHtml(n.label)}</div>
+            <div class="pipe-title">${escapeHtml(n.name)}</div>
+            <div class="pipe-sub">Waiting…</div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      document.getElementById('pipeMetaReq').textContent = `REQ: ${String(entry.requestId).slice(0, 12)}`;
+      document.getElementById('pipeMetaStatus').textContent = `STATUS: ${entry.status}`;
+      document.getElementById('pipeMetaTime').textContent = `TIME: ${entry.durationMs}`;
+      document.getElementById('pipeMetaRate').textContent = `RATE: ${entry.rateLimit}`;
+
+      const states = computeNodeStates(entry);
+      grid.innerHTML = PIPELINE_NODES.map(n => {
+        const st = states[n.key];
+        const title = st.stepName || n.name;
+        return `
+          <div class="pipe-node ${st.status}">
+            <div class="pipe-idx">${escapeHtml(n.label)}</div>
+            <div class="pipe-title">${escapeHtml(title)}</div>
+            <div class="pipe-sub">${escapeHtml(st.detail)}</div>
+          </div>
+        `;
+      }).join('');
+
+      historyEl.innerHTML = pipelineHistory.map((h, idx) => `
+        <button type="button" class="req-row ${idx === selectedTraceIdx ? 'active' : ''}" data-trace-idx="${idx}">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="fw-bold">${escapeHtml(h.method)} ${escapeHtml(h.path)}</span>
+            <span class="badge rounded-0 ${h.success ? 'text-bg-success' : 'text-bg-danger'}">${h.status}</span>
+          </div>
+          <div class="text-white-50" style="font-size:.68rem">${escapeHtml(h.durationMs)} · ${h.pipeline.length} stages</div>
+        </button>
+      `).join('');
+
+      document.getElementById('traceHeading').textContent = `TRACE · ${entry.method} ${entry.path} (${entry.status})`;
+      stepsEl.innerHTML = entry.pipeline.length
+        ? entry.pipeline.map((s, idx) => `
+            <div class="trace-row ${s.stage === 'filter' ? 'is-filter' : ''}">
+              <div class="d-flex justify-content-between">
+                <span><strong>${idx + 1}. [${escapeHtml(s.stage.toUpperCase())}]</strong> ${escapeHtml(s.name)}</span>
+                <span class="text-white-50">${escapeHtml(s.atMs)}ms</span>
+              </div>
+              ${s.detail ? `<div class="text-white-50">${escapeHtml(s.detail)}</div>` : ''}
+            </div>
+          `).join('')
+        : '<div class="text-white-50">No pipeline trace present.</div>';
+
+      rawEl.textContent = JSON.stringify(entry.payload, null, 2);
+      rawEl.classList.toggle('d-none', !showRawJson);
+    }
+
+    function maxQty(id) {
+      const p = allProducts.find(x => x.id === id);
+      if (!p) return 10;
+      if (p.stock <= 0) return 0;
+      return Math.min(10, p.stock);
+    }
+
+    function stockBadgeHtml(stock) {
+      if (stock <= 0) return '<span class="stock-badge stock-out position-absolute top-0 end-0 m-3">OUT OF STOCK</span>';
+      if (stock <= 10) return `<span class="stock-badge stock-low position-absolute top-0 end-0 m-3">ONLY ${stock} LEFT</span>`;
+      return `<span class="stock-badge position-absolute top-0 end-0 m-3">${stock} IN STOCK</span>`;
+    }
+
+    function renderProducts(products) {
+      const grid = document.getElementById('productGrid');
+      document.getElementById('productCountLabel').textContent = `${products.length} ITEM${products.length === 1 ? '' : 'S'}`;
+      if (!products.length) {
+        grid.innerHTML = '<div class="col-12"><p class="text-secondary py-4">No cyber tools matched your filter.</p></div>';
+        return;
+      }
+      grid.innerHTML = products.map(p => {
+        const outOfStock = Number(p.stock) <= 0;
+        const ratingText = p.rating ? `★ ${Number(p.rating).toFixed(1)} (${p.reviewCount || 0})` : 'NEW DROP';
+        return `
+          <div class="col-sm-6 col-lg-4">
+            <article class="product-card h-100">
+              <div>
+                <div class="position-relative">
+                  <img class="w-100 product-image" src="${escapeHtml(imageSrc(p.imageUrl))}" alt="${escapeHtml(p.name)}" loading="lazy">
+                  <span class="tag position-absolute top-0 start-0 m-3">${escapeHtml(p.tag)}</span>
+                  ${stockBadgeHtml(Number(p.stock))}
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-3 mb-1">
+                  <small class="text-secondary fw-bold">${escapeHtml(p.category.replace('-', ' ').toUpperCase())}</small>
+                  <small class="fw-bold">${escapeHtml(ratingText)}</small>
+                </div>
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <div>
+                    <h3 class="h6 product-name mb-1">${escapeHtml(p.name)}</h3>
+                    <small class="text-secondary d-block mb-2">${escapeHtml(p.description)}</small>
+                  </div>
+                  <div class="text-end">
+                    <span class="price d-block">$${Number(p.price)}</span>
+                    ${p.compareAtPrice ? `<span class="compare-price">$${Number(p.compareAtPrice)}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="d-flex gap-2 mt-3">
+                <button type="button" class="btn btn-outline-dark py-2 px-3 inspect-product-btn" data-id="${p.id}">DETAILS</button>
+                <button type="button" class="btn btn-dark flex-fill py-2 add-to-bag-btn" data-id="${p.id}" ${outOfStock ? 'disabled' : ''}>
+                  ${outOfStock ? 'OUT OF STOCK' : 'ADD TO BAG +'}
+                </button>
+              </div>
+            </article>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function populateReviewProductSelect(products) {
+      const sel = document.getElementById('reviewProduct');
+      const current = sel.value;
+      sel.innerHTML = '<option value="">General Lab Review</option>' + products.map(p =>
+        `<option value="${p.id}">${escapeHtml(p.name)}</option>`
+      ).join('');
+      if (current) sel.value = current;
+    }
+
+    function renderReviews(reviews, metaInfo) {
+      const grid = document.getElementById('reviewsGrid');
+      const metaEl = document.getElementById('reviewsSummaryMeta');
+      if (metaInfo) {
+        metaEl.textContent = `★ ${metaInfo.average || 0} AVG · ${metaInfo.total || 0} REPORT${metaInfo.total === 1 ? '' : 'S'}`;
+      }
+      if (!reviews.length) {
+        grid.innerHTML = '<div class="col-12"><p class="text-secondary">No reviews match this rating filter yet.</p></div>';
+        return;
+      }
+      grid.innerHTML = reviews.map(r => `
+        <div class="col-md-4">
+          <div class="review-card p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="stars">${'★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)))}</span>
+                ${r.productName ? `<span class="tag">${escapeHtml(r.productName)}</span>` : ''}
+              </div>
+              <p class="fs-5 fw-semibold">&ldquo;${escapeHtml(r.comment)}&rdquo;</p>
+            </div>
+            <div class="eyebrow text-secondary">&mdash; ${escapeHtml(r.author)} / ${escapeHtml(r.tag || 'RESEARCHER')}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateOrderQuote() {
+      const subtotal = Math.round(bag.reduce((sum, item) => sum + item.price * item.quantity, 0) * 100) / 100;
+      const shippingMethod = document.getElementById('shippingMethod').value;
+      const promoRaw = document.getElementById('promoCode').value.trim().toUpperCase();
+      const promoRate = PROMO_RATES[promoRaw] || 0;
+      const discount = Math.round(subtotal * promoRate * 100) / 100;
+
+      let shippingPrice = 0;
+      if (bag.length) {
+        if (shippingMethod === 'express') shippingPrice = 12;
+        else if (shippingMethod === 'standard') shippingPrice = subtotal >= 100 ? 0 : 5;
+      }
+      const total = Math.round(Math.max(0, subtotal - discount + shippingPrice) * 100) / 100;
+
+      document.getElementById('quoteSubtotal').textContent = `$${subtotal}`;
+      document.getElementById('quotePromoLabel').textContent = promoRate ? `(${promoRaw} -${Math.round(promoRate * 100)}%)` : '';
+      document.getElementById('quoteDiscount').textContent = `-$${discount}`;
+      document.getElementById('quoteShipping').textContent = shippingPrice === 0 && bag.length ? 'FREE ($0)' : `$${shippingPrice}`;
+      document.getElementById('quoteTotal').textContent = `$${total}`;
+    }
+
+    function renderBag() {
+      const bagItemsEl = document.getElementById('bagItems');
+      const count = bag.reduce((sum, item) => sum + item.quantity, 0);
+      const total = Math.round(bag.reduce((sum, item) => sum + item.price * item.quantity, 0) * 100) / 100;
+      document.getElementById('headerBagCount').textContent = count;
+      document.getElementById('bagSummaryLabel').textContent = `${count} ITEM${count === 1 ? '' : 'S'} · $${total}`;
+      document.getElementById('bagTotal').textContent = `$${total}`;
+
+      const hintEl = document.getElementById('freeShippingHint');
+      if (total >= 100) {
+        hintEl.innerHTML = '<span style="color:var(--acid)" class="fw-bold">✓ Free standard shipping unlocked!</span> Orders $100+ ship free via Standard.';
+      } else if (total > 0) {
+        hintEl.textContent = `Add $${Math.round((100 - total) * 100) / 100} more to unlock free Standard shipping ($100+). Campus pickup is always free.`;
+      } else {
+        hintEl.textContent = 'Standard shipping is $5 — free on orders of $100 or more. Campus pickup is always free.';
+      }
+
+      if (!bag.length) {
+        bagItemsEl.innerHTML = '<p class="text-white-50 py-3 mb-0">Your bag is currently empty. Add security hardware or gear from the drop.</p>';
+        updateOrderQuote();
+        return;
+      }
+
+      bagItemsEl.innerHTML = bag.map(item => `
+        <div class="bag-item d-flex justify-content-between align-items-center gap-3 flex-wrap">
+          <div>
+            <div class="fw-bold">${escapeHtml(item.name)}</div>
+            <small class="text-white-50">$${item.price} each · max ${maxQty(item.productId)}</small>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="qty-btn" data-action="dec" data-id="${item.productId}">-</button>
+            <span class="px-2 fw-bold">${item.quantity}</span>
+            <button type="button" class="qty-btn" data-action="inc" data-id="${item.productId}">+</button>
+            <span class="ms-2 fw-bold" style="color:var(--acid)">$${item.price * item.quantity}</span>
+          </div>
+        </div>
+      `).join('');
+
+      updateOrderQuote();
+    }
+
+    async function loadProducts() {
+      const search = document.getElementById('productSearch').value.trim();
+      const sort = document.getElementById('productSort').value;
+      const inStock = document.getElementById('inStockOnly').checked;
+      const params = new URLSearchParams();
+      if (search) params.set('search', search);
+      if (activeCategory) params.set('category', activeCategory);
+      if (sort && sort !== 'featured') params.set('sort', sort);
+      if (inStock) params.set('inStock', 'true');
+      const qs = params.toString() ? `?${params.toString()}` : '';
+
+      try {
+        const payload = await api(`/products${qs}`);
+        const items = payload.data || [];
+        if (!search && !activeCategory && !inStock && sort === 'featured') {
+          allProducts = items;
+          document.querySelectorAll('.gear-count').forEach(el => { el.textContent = String(items.length).padStart(2, '0'); });
+          populateReviewProductSelect(items);
+        }
+        renderProducts(items);
+      } catch {
+        let filtered = FALLBACK_PRODUCTS.filter(p => {
+          const matchesCat = !activeCategory || p.category === activeCategory;
+          const matchesSearch = !search || `${p.name} ${p.description} ${p.category} ${p.tag}`.toLowerCase().includes(search.toLowerCase());
+          const matchesStock = !inStock || p.stock > 0;
+          return matchesCat && matchesSearch && matchesStock;
+        });
+        if (sort === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+        if (sort === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+        if (sort === 'rating') filtered.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+        if (sort === 'name') filtered.sort((a, b) => a.name.localeCompare(b.name));
+        populateReviewProductSelect(FALLBACK_PRODUCTS);
+        renderProducts(filtered);
+      }
+    }
+
+    async function loadReviews() {
+      const qs = activeRatingFilter ? `?rating=${encodeURIComponent(activeRatingFilter)}` : '';
+      try {
+        const payload = await api(`/reviews${qs}`);
+        renderReviews(payload.data || [], { average: payload.average, total: payload.total });
+      } catch {
+        const filtered = activeRatingFilter
+          ? FALLBACK_REVIEWS.filter(r => String(r.rating) === String(activeRatingFilter))
+          : FALLBACK_REVIEWS;
+        const avg = filtered.length ? Math.round((filtered.reduce((s, r) => s + r.rating, 0) / filtered.length) * 10) / 10 : 0;
+        renderReviews(filtered, { average: avg, total: filtered.length });
+      }
+    }
+
+    function addToBag(productId) {
+      const product = allProducts.find(p => p.id === productId) || FALLBACK_PRODUCTS.find(p => p.id === productId);
+      if (!product || product.stock <= 0) return false;
+      const limit = maxQty(productId);
+      const existing = bag.find(i => i.productId === productId);
+      if (existing) {
+        if (existing.quantity >= limit) return false;
+        existing.quantity = Math.min(limit, existing.quantity + 1);
+      } else {
+        bag.push({ productId: product.id, name: product.name, price: Number(product.price), quantity: 1 });
+      }
+      renderBag();
+      return true;
+    }
+
+    async function openProductModal(id) {
+      let product = allProducts.find(p => p.id === id) || FALLBACK_PRODUCTS.find(p => p.id === id);
+      try {
+        product = await api(`/products/${id}`);
+      } catch {
+        // Fallback to cached product if offline
+      }
+      if (!product) return;
+      modalProductId = product.id;
+
+      document.getElementById('modalTag').textContent = product.tag;
+      document.getElementById('modalTitle').textContent = product.name;
+      document.getElementById('modalImage').src = imageSrc(product.imageUrl);
+      document.getElementById('modalImage').alt = product.name;
+      document.getElementById('modalPrice').textContent = `$${Number(product.price)}`;
+
+      const cmpEl = document.getElementById('modalComparePrice');
+      if (product.compareAtPrice) {
+        cmpEl.textContent = `$${Number(product.compareAtPrice)}`;
+        cmpEl.classList.remove('d-none');
+      } else {
+        cmpEl.classList.add('d-none');
+      }
+
+      document.getElementById('modalRating').textContent = product.rating ? `★ ${Number(product.rating).toFixed(1)} (${product.reviewCount || 0} reviews)` : 'New release';
+      document.getElementById('modalDesc').textContent = product.description;
+      document.getElementById('modalUseCase').textContent = product.useCase || 'Authorized lab practice';
+      document.getElementById('modalStock').textContent = product.stock > 0 ? `${product.stock} available` : 'Out of stock';
+      document.getElementById('modalHighlights').innerHTML = (product.highlights || []).map(h => `<li>${escapeHtml(h)}</li>`).join('');
+
+      const addBtn = document.getElementById('modalAddBtn');
+      addBtn.disabled = product.stock <= 0;
+      addBtn.textContent = product.stock <= 0 ? 'OUT OF STOCK' : 'ADD TO BAG +';
+
+      document.getElementById('productModalBackdrop').classList.add('open');
+    }
+
+    function closeProductModal() {
+      document.getElementById('productModalBackdrop').classList.remove('open');
+    }
+
+    async function lookupOrder(orderNumber, email) {
+      const resultEl = document.getElementById('trackResult');
+      resultEl.innerHTML = '<span class="text-white-50">Looking up order…</span>';
+      try {
+        const o = await api(`/orders/track/${encodeURIComponent(orderNumber)}?email=${encodeURIComponent(email)}`);
+        resultEl.innerHTML = `
+          <div class="border border-secondary p-3 mt-2" style="background:#111210">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <strong style="color:var(--acid)">${escapeHtml(o.orderNumber)}</strong>
+              <span class="badge rounded-0 text-bg-success">${escapeHtml(o.status)}</span>
+            </div>
+            <div class="text-white-50 mb-2">${escapeHtml(o.city)} · ${escapeHtml(o.shipping.label)} ($${o.shipping.price})</div>
+            <ul class="ps-3 mb-2">
+              ${(o.items || []).map(i => `<li>${escapeHtml(i.name)} × ${i.quantity} — $${i.lineTotal}</li>`).join('')}
+            </ul>
+            <div class="fw-bold">TOTAL: $${o.total}</div>
+          </div>
+        `;
+      } catch (err) {
+        resultEl.innerHTML = `<div class="text-danger fw-bold mt-2">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    // Event bindings
+    document.getElementById('productGrid').addEventListener('click', (e) => {
+      const inspectBtn = e.target.closest('.inspect-product-btn');
+      if (inspectBtn) {
+        openProductModal(Number(inspectBtn.dataset.id));
+        return;
+      }
+      const btn = e.target.closest('.add-to-bag-btn');
+      if (!btn) return;
+      const added = addToBag(Number(btn.dataset.id));
+      btn.textContent = added ? 'ADDED TO BAG ✓' : 'MAX IN BAG';
+      setTimeout(() => { btn.textContent = 'ADD TO BAG +'; }, 900);
+    });
+
+    document.getElementById('modalCloseBtn').addEventListener('click', closeProductModal);
+    document.getElementById('productModalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'productModalBackdrop') closeProductModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeProductModal();
+    });
+    document.getElementById('modalAddBtn').addEventListener('click', () => {
+      if (!modalProductId) return;
+      const added = addToBag(modalProductId);
+      const btn = document.getElementById('modalAddBtn');
+      btn.textContent = added ? 'ADDED TO BAG ✓' : 'MAX LIMIT REACHED';
+      setTimeout(() => { btn.textContent = 'ADD TO BAG +'; }, 900);
+    });
+
+    document.getElementById('bagItems').addEventListener('click', (e) => {
+      const btn = e.target.closest('.qty-btn');
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      const item = bag.find(i => i.productId === id);
+      if (!item) return;
+      if (btn.dataset.action === 'inc') item.quantity = Math.min(maxQty(id), item.quantity + 1);
+      else item.quantity -= 1;
+      bag = bag.filter(i => i.quantity > 0);
+      renderBag();
+    });
+
+    document.getElementById('clearBagBtn').addEventListener('click', () => {
+      bag = [];
+      renderBag();
+    });
+
+    document.getElementById('categoryFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      document.querySelectorAll('#categoryFilters .filter-btn').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      activeCategory = btn.dataset.category || '';
+      loadProducts();
+    });
+
+    document.getElementById('searchBtn').addEventListener('click', loadProducts);
+    document.getElementById('productSort').addEventListener('change', loadProducts);
+    document.getElementById('inStockOnly').addEventListener('change', loadProducts);
+    document.getElementById('productSearch').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); loadProducts(); }
+    });
+
+    document.getElementById('shippingMethod').addEventListener('change', updateOrderQuote);
+    document.getElementById('promoCode').addEventListener('input', updateOrderQuote);
+
+    document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById('checkoutStatus');
+      if (!bag.length) {
+        statusEl.innerHTML = '<span class="text-danger fw-bold">Your bag is empty. Add at least one cyber tool before placing an order.</span>';
+        return;
+      }
+      const promoCode = document.getElementById('promoCode').value.trim();
+      const payload = {
+        firstName: document.getElementById('firstName').value.trim(),
+        lastName: document.getElementById('lastName').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        city: document.getElementById('city').value.trim(),
+        shipping: document.getElementById('shippingMethod').value,
+        ...(promoCode ? { promoCode } : {}),
+        items: bag.map(i => ({ productId: i.productId, quantity: i.quantity })),
+        ethicsAccepted: document.getElementById('ethicsAccepted').checked,
+      };
+      try {
+        const data = await api('/orders', { method: 'POST', body: payload });
+        const o = data.order;
+        statusEl.innerHTML = `
+          <div class="p-3 border border-success bg-white">
+            <div class="text-success fw-bold mb-1">Order ${escapeHtml(o.orderNumber)} confirmed — $${o.total}</div>
+            <div class="text-secondary mb-2">
+              Subtotal: $${o.subtotal} · Discount: -$${o.discount}${o.promoCode ? ` (${escapeHtml(o.promoCode)})` : ''} ·
+              Shipping: ${escapeHtml(o.shipping.label)} (${o.shipping.price ? `$${o.shipping.price}` : 'Free'})
+            </div>
+            <button type="button" class="btn btn-outline-dark btn-sm" id="trackNewOrderBtn" data-num="${escapeHtml(o.orderNumber)}" data-email="${escapeHtml(o.email)}">TRACK THIS ORDER →</button>
+          </div>
+        `;
+        document.getElementById('trackNewOrderBtn').addEventListener('click', (ev) => {
+          const num = ev.currentTarget.dataset.num;
+          const mail = ev.currentTarget.dataset.email;
+          document.getElementById('trackOrderNumber').value = num;
+          document.getElementById('trackEmail').value = mail;
+          lookupOrder(num, mail);
+          document.getElementById('track').scrollIntoView({ behavior: 'smooth' });
+        });
+        bag = [];
+        renderBag();
+        e.target.reset();
+        updateOrderQuote();
+        loadProducts();
+      } catch (err) {
+        statusEl.innerHTML = `<span class="text-danger fw-bold">Could not submit order: ${escapeHtml(err.message)}</span>`;
+      }
+    });
+
+    document.getElementById('trackForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const num = document.getElementById('trackOrderNumber').value.trim();
+      const email = document.getElementById('trackEmail').value.trim();
+      if (num && email) lookupOrder(num, email);
+    });
+
+    document.getElementById('fillDemoTrackBtn').addEventListener('click', () => {
+      document.getElementById('trackOrderNumber').value = 'VOID-7701';
+      document.getElementById('trackEmail').value = 'faizan@securitylab.edu';
+      lookupOrder('VOID-7701', 'faizan@securitylab.edu');
+    });
+
+    document.getElementById('reviewRatingFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      document.querySelectorAll('#reviewRatingFilters .filter-btn').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      activeRatingFilter = btn.dataset.rating || '';
+      loadReviews();
+    });
+
+    document.getElementById('reviewForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById('reviewStatus');
+      const prodVal = document.getElementById('reviewProduct').value;
+      const tagVal = document.getElementById('reviewTag').value.trim();
+      const payload = {
+        author: document.getElementById('reviewAuthor').value.trim(),
+        rating: Number(document.getElementById('reviewRating').value),
+        comment: document.getElementById('reviewComment').value.trim(),
+        tag: tagVal || 'LAB OPERATOR',
+        ...(prodVal ? { productId: Number(prodVal) } : {}),
+      };
+      try {
+        const data = await api('/reviews', { method: 'POST', body: payload });
+        statusEl.className = 'text-success fw-bold d-block mt-2';
+        statusEl.textContent = data.message || 'Review submitted.';
+        e.target.reset();
+        loadReviews();
+      } catch (err) {
+        statusEl.className = 'text-danger fw-bold d-block mt-2';
+        statusEl.textContent = `Could not submit review: ${err.message}`;
+      }
+    });
+
+    document.getElementById('newsletterForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById('newsletterStatus');
+      const email = document.getElementById('newsletter').value.trim();
+      try {
+        const data = await api('/newsletter/subscribe', { method: 'POST', body: { email } });
+        statusEl.className = 'text-success fw-bold d-block mt-2';
+        statusEl.textContent = data.message || 'Subscribed.';
+        e.target.reset();
+      } catch (err) {
+        statusEl.className = 'text-danger fw-bold d-block mt-2';
+        statusEl.textContent = `Could not subscribe: ${err.message}`;
+      }
+    });
+
+    // Pipeline Inspector Controls
+    document.getElementById('pipelineHistoryList').addEventListener('click', (e) => {
+      const btn = e.target.closest('.req-row');
+      if (!btn) return;
+      selectedTraceIdx = Number(btn.dataset.traceIdx) || 0;
+      renderPipelineInspector();
+    });
+
+    document.getElementById('toggleRawJsonBtn').addEventListener('click', () => {
+      showRawJson = !showRawJson;
+      document.getElementById('toggleRawJsonBtn').textContent = showRawJson ? 'HIDE JSON PAYLOAD' : 'SHOW JSON PAYLOAD';
+      renderPipelineInspector();
+    });
+
+    document.querySelectorAll('.probe-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const probe = btn.dataset.probe;
+        try {
+          if (probe === 'spec') await api('/pipeline');
+          else if (probe === 'health') await api('/health');
+          else if (probe === 'bad-filter') await api('/products?category=weapons&minPrice=abc');
+          else if (probe === 'bad-id') await api('/products/abc');
+          else if (probe === 'not-found') await api('/products/999');
+          else if (probe === 'no-key') await api('/orders');
+          else if (probe === 'with-key') {
+            const key = document.getElementById('staffApiKey').value.trim() || 'void-lab-admin';
+            await api('/orders', { headers: { 'x-api-key': key } });
+          }
+        } catch {
+          // Expected for 400 / 401 / 404 probes; trace is already recorded in pipelineHistory
+        }
+      });
+    });
+
+    // Staff Console Controls
+    document.getElementById('fillStaffKeyBtn').addEventListener('click', () => {
+      document.getElementById('staffApiKey').value = 'void-lab-admin';
+    });
+    document.getElementById('clearStaffKeyBtn').addEventListener('click', () => {
+      document.getElementById('staffApiKey').value = '';
+    });
+    document.getElementById('toggleAddProductBtn').addEventListener('click', () => {
+      document.getElementById('staffProductForm').classList.toggle('d-none');
+    });
+
+    document.getElementById('loadStaffOrdersBtn').addEventListener('click', async () => {
+      const out = document.getElementById('staffConsoleOutput');
+      const key = document.getElementById('staffApiKey').value.trim();
+      try {
+        const data = await api('/orders', { headers: key ? { 'x-api-key': key } : {} });
+        out.innerHTML = `
+          <div class="text-white fw-bold mb-2">GET /orders — ${data.total} order(s)</div>
+          <div class="d-flex flex-column gap-1">
+            ${(data.data || []).map(o => `<div class="border border-secondary px-2 py-1 text-white-50"><strong class="text-white">${escapeHtml(o.orderNumber)}</strong> · ${escapeHtml(o.email)} · $${o.total} · ${escapeHtml(o.status)}</div>`).join('')}
+          </div>
+        `;
+      } catch (err) {
+        out.innerHTML = `<span class="text-danger fw-bold">Guard blocked /orders (${err.status || 'ERR'}): ${escapeHtml(err.message)}</span>`;
+      }
+    });
+
+    document.getElementById('loadStaffSubsBtn').addEventListener('click', async () => {
+      const out = document.getElementById('staffConsoleOutput');
+      const key = document.getElementById('staffApiKey').value.trim();
+      try {
+        const data = await api('/newsletter', { headers: key ? { 'x-api-key': key } : {} });
+        out.innerHTML = `
+          <div class="text-white fw-bold mb-2">GET /newsletter — ${data.total} subscriber(s)</div>
+          <div class="d-flex flex-wrap gap-2">
+            ${(data.data || []).map(s => `<span class="border border-secondary px-2 py-1 text-white-50">${escapeHtml(s.email)}</span>`).join('')}
+          </div>
+        `;
+      } catch (err) {
+        out.innerHTML = `<span class="text-danger fw-bold">Guard blocked /newsletter (${err.status || 'ERR'}): ${escapeHtml(err.message)}</span>`;
+      }
+    });
+
+    document.getElementById('staffProductForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const out = document.getElementById('staffConsoleOutput');
+      const key = document.getElementById('staffApiKey').value.trim();
+      const body = {
+        name: document.getElementById('newProdName').value.trim(),
+        category: document.getElementById('newProdCategory').value,
+        price: Number(document.getElementById('newProdPrice').value),
+        description: document.getElementById('newProdDesc').value.trim(),
+      };
+      const stock = document.getElementById('newProdStock').value;
+      const tag = document.getElementById('newProdTag').value.trim();
+      const imageUrl = document.getElementById('newProdImage').value.trim();
+      const useCase = document.getElementById('newProdUseCase').value.trim();
+      if (stock !== '') body.stock = Number(stock);
+      if (tag) body.tag = tag;
+      if (imageUrl) body.imageUrl = imageUrl;
+      if (useCase) body.useCase = useCase;
+
+      try {
+        const res = await api('/products', {
+          method: 'POST',
+          headers: key ? { 'x-api-key': key } : {},
+          body,
+        });
+        out.innerHTML = `<span style="color:var(--acid)" class="fw-bold">✓ ${escapeHtml(res.message)}: #${res.product.id} ${escapeHtml(res.product.name)} ($${res.product.price})</span>`;
+        e.target.reset();
+        loadProducts();
+      } catch (err) {
+        out.innerHTML = `<span class="text-danger fw-bold">POST /products rejected (${err.status || 'ERR'}): ${escapeHtml(err.message)}</span>`;
+      }
+    });
+
+    renderBag();
+    renderPipelineInspector();
+    loadProducts();
+    loadReviews();
+  </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+{
+  "info": {
+    "name": "VOID IN VACCUM STORE API (Updated Lab 10 + Request Pipeline — Faizan)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "apiKey", "value": "void-lab-admin" }
+  ],
+  "item": [
+    {
+      "name": "App",
+      "item": [
+        { "name": "API overview", "request": { "method": "GET", "url": "{{baseUrl}}/" } },
+        { "name": "Health", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+        { "name": "Pipeline stages", "request": { "method": "GET", "url": "{{baseUrl}}/pipeline" } }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        { "name": "List (sorted, in stock)", "request": { "method": "GET", "url": "{{baseUrl}}/products?sort=price-asc&inStock=true" } },
+        { "name": "Search", "request": { "method": "GET", "url": "{{baseUrl}}/products?search=packet" } },
+        { "name": "Get by id", "request": { "method": "GET", "url": "{{baseUrl}}/products/1" } },
+        { "name": "[pipe 400] Bad filters", "request": { "method": "GET", "url": "{{baseUrl}}/products?category=weapons&minPrice=abc" } },
+        { "name": "[pipe 400] Bad id", "request": { "method": "GET", "url": "{{baseUrl}}/products/abc" } },
+        { "name": "[service 404] Unknown id", "request": { "method": "GET", "url": "{{baseUrl}}/products/999" } },
+        {
+          "name": "[staff] Create product",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "x-api-key", "value": "{{apiKey}}" }],
+            "url": "{{baseUrl}}/products",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Faraday Privacy Pouch\",\n  \"category\": \"security-hardware\",\n  \"description\": \"Signal-blocking pouch for phones and keys during lab exercises.\",\n  \"price\": 18,\n  \"stock\": 50,\n  \"highlights\": [\"Blocks RF, NFC, GPS\"]\n}" }
+          }
+        },
+        {
+          "name": "[guard 401] Create product without key",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/products",
+            "body": { "mode": "raw", "raw": "{ \"name\": \"Nope\" }" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Place order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/orders",
+            "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"Faizan\",\n  \"lastName\": \"Tariq\",\n  \"email\": \"faizan@students.au.edu.pk\",\n  \"address\": \"Campus H-10, Block B\",\n  \"city\": \"Islamabad\",\n  \"shipping\": \"standard\",\n  \"promoCode\": \"STUDENT15\",\n  \"items\": [ { \"productId\": 3, \"quantity\": 1 }, { \"productId\": 4, \"quantity\": 2 } ],\n  \"ethicsAccepted\": true\n}" }
+          }
+        },
+        {
+          "name": "[pipe 400] Invalid order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/orders",
+            "body": { "mode": "raw", "raw": "{ \"firstName\": \"A\", \"email\": \"nope\", \"items\": [], \"ethicsAccepted\": false }" }
+          }
+        },
+        {
+          "name": "[service 409] Not enough stock",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/orders",
+            "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"Faizan\", \"lastName\": \"Tariq\", \"email\": \"f@uni.edu\",\n  \"address\": \"Campus H-10\", \"city\": \"Islamabad\",\n  \"items\": [ { \"productId\": 6, \"quantity\": 10 } ],\n  \"ethicsAccepted\": true\n}" }
+          }
+        },
+        { "name": "Track order", "request": { "method": "GET", "url": "{{baseUrl}}/orders/track/VOID-7701?email=faizan@securitylab.edu" } },
+        { "name": "[staff] List orders", "request": { "method": "GET", "header": [{ "key": "x-api-key", "value": "{{apiKey}}" }], "url": "{{baseUrl}}/orders" } },
+        { "name": "[staff] Get order", "request": { "method": "GET", "header": [{ "key": "x-api-key", "value": "{{apiKey}}" }], "url": "{{baseUrl}}/orders/1" } },
+        { "name": "[guard 401] List orders without key", "request": { "method": "GET", "url": "{{baseUrl}}/orders" } }
+      ]
+    },
+    {
+      "name": "Reviews",
+      "item": [
+        { "name": "List", "request": { "method": "GET", "url": "{{baseUrl}}/reviews?rating=5" } },
+        {
+          "name": "Submit review",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/reviews",
+            "body": { "mode": "raw", "raw": "{ \"rating\": 5, \"author\": \"Z. Ali\", \"comment\": \"Packet tap worked first try with Wireshark.\", \"productId\": 3 }" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Newsletter",
+      "item": [
+        {
+          "name": "Subscribe",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/newsletter/subscribe",
+            "body": { "mode": "raw", "raw": "{ \"email\": \"you@university.edu\" }" }
+          }
+        },
+        { "name": "[staff] Subscribers", "request": { "method": "GET", "header": [{ "key": "x-api-key", "value": "{{apiKey}}" }], "url": "{{baseUrl}}/newsletter" } }
+      ]
+    }
+  ]
+}
